@@ -11,24 +11,43 @@ import Footer from './components/Footer';
 import StarsCanvas from './components/Stars';
 
 function App() {
-  return (
-    <ThemeProvider>
-      <div className="relative w-screen h-screen z-10">
-        <Home />
-        <StarsCanvas />
-      </div>
-      <div className="relative z-0 body">
-        <Navbar />
-        <About />
-        <TechStack />
-        <Service />
-        <Work />
-        {/* <div className="relative mt-24 pb-28"><Testimonial /></div> */}
-        <div className="contact mb-80"><Contact /></div>
-      </div>
-      <Footer />
-    </ThemeProvider>
-  );
+    return (
+        <ThemeProvider>
+            {/* HOME */}
+            <section id="home" className="relative w-screen h-screen z-10">
+                <Home />
+                <StarsCanvas />
+            </section>
+
+            <div className="relative z-0 body">
+                <Navbar />
+
+                <section id="about">
+                    <About />
+                </section>
+
+                <section id="techstack">
+                    <TechStack />
+                </section>
+
+                <section id="service">
+                    <Service />
+                </section>
+
+                <section id="work">
+                    <Work />
+                </section>
+
+                {/* <div className="relative mt-24 pb-28"><Testimonial /></div> */}
+
+                <section id="contact" className="contact mb-80">
+                    <Contact />
+                </section>
+            </div>
+
+            <Footer />
+        </ThemeProvider>
+    );
 }
 
 export default App;

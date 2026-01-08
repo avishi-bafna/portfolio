@@ -1,0 +1,654 @@
+APIs Used:
+fulcrum_cross_dock_preview
+fulcrum_cross_dock_bulk_upload
+fulcrum_cross_dock_get_active_rules
+Purpose:
+Enables comprehensive Cross-Dock Rules Management with download, upload, validation, and configuration capabilities.
+Users can download active cross-dock rules as CSV/Excel files for reference and template creation.
+Supports bulk upload through downloadable templates with comprehensive all-or-nothing backend validation including completeness checks, brand ID verification, warehouse ID validation with fulfilling flag requirements, type validation, and active status validation.
+Displays a preview table of uploaded data with enriched contextual information including Brand Names and Warehouse Names for final user verification before submission.
+Enables submission of validated and previewed data to persist changes to the Config_CrossDock_Rules table.
+Provides real-time visibility of active cross-dock rule configurations for operational management.
+
+
+
+take example from above and write for image and below content which :
+
+qr_code_generator_create_campaign_qr
+Persist campaign QR details (location, campaign_id, coupon_code, comm_type) to the campaign QR configuration table. This is the final "Submit" action after user confirmation from the QR Code Generator panel.
+
+Customer Onboarding via QR-Based WhatsApp Coupon Journey
+
+Objective
+
+Onboard new customers (students, office workers) through personalized WhatsApp coupon journeys initiated by QR code scans. Track each user’s journey from scan → registration → coupon generation → in-store redemption. Attribute campaign success to specific partners.
+
+Key Metrics
+
+Metric
+
+Description
+
+QR Scans
+
+Unique scans per partner institution
+
+WhatsApp Registrations
+
+Completed bot sign-ups (via Netcore)
+
+Coupons Issued
+
+Unique child coupon codes generated
+
+Coupons Redeemed
+
+Successfully redeemed coupons at POS
+
+Conversion Rate
+
+% of registrations that result in redemptions
+
+ 
+
+Target Users
+
+End Customers
+
+Students from partnered colleges
+
+Office workers from nearby business areas
+
+Characteristics: value-conscious, WhatsApp-savvy, first-time store visitors
+
+Internal Users
+
+Team
+
+Responsibilities
+
+Marketing
+
+Partner identification, campaign configuration, QR placement
+
+CRM
+
+Campaign setup, coupon configuration, consent messaging
+
+Tech (Nexus)
+
+Coupon generation, data sync, POS API integration, analytics
+
+Store Staff
+
+Coupon validation, error handling, customer assistance
+
+Customer Journey Flow
+
+Step 1: Campaign Setup (Scope of Work)
+
+CRM generates parent coupon (per institution) via Manage Panel
+
+Generates QR codes → distributed physically or digitally (Marketing team / Netcore)
+
+Step 2: WhatsApp Bot Flow (via Netcore)
+
+QR scan initiates bot conversation (QR code will be based on Coupon type / Location)
+
+Bot captures:
+
+First Name, Last Name
+
+Phone Number (auto/manual)
+
+Location (college/office/city)
+
+Email (optional)
+
+User informed coupon via WhatsApp
+
+Step 3: Coupon Generation
+
+Netcore sends user data to Nexus via API
+
+Nexus creates or updates user in contact_contact
+
+OTP bypassed (user considered verified via WhatsApp consent)
+
+Unique Child Coupon linked to:
+
+Phone Number
+
+Parent Campaign Code
+
+Coupon sent back to user via WhatsApp (Required input as per scope of work)
+
+Step 4: Redemption in Store
+
+Staff enters Phone + Coupon Code in POS
+
+System verifies:
+
+Phone match
+
+Valid coupon
+
+OTP sent to customer for confirmation
+
+Result:
+
+✅ Valid → Apply discount, mark coupon as redeemed
+
+❌ Invalid → Error shown to staff
+
+Backend Process Flow
+
+Netcore → Nexus
+
+User data from bot sent to Nexus
+
+Data saved in contact_contact table
+
+Coupon generated from Manage panel and shared back with Netcore
+
+Nexus Logic
+
+If user exists → update contact
+
+If new user → create contact
+
+Mark otp_verified = true via WhatsApp opt-in
+
+Generate & link Child Coupon to:
+
+Contact
+
+Parent Campaign Code
+
+Track redemption in database
+
+POS Flow
+
+Staff inputs Phone + Coupon Code
+
+System sends OTP to user for verification
+
+Upon validation:
+
+Coupon redeemed
+
+Analytics updated
+
+Data Schema: contact_contact Table
+
+Field
+
+Description
+
+first_name
+
+From WhatsApp bot
+
+last_name
+
+From WhatsApp bot
+
+phone
+
+Auto/manual via bot
+
+email
+
+Optional
+
+gender
+
+Optional
+
+location
+
+City / College / Office
+
+source
+
+Always "NETCORE_WHATSAPP"
+
+campaign_code
+
+Parent coupon identifier
+
+otp_verified
+
+Set to true via WhatsApp consent
+
+created_at
+
+Timestamp
+
+updated_at
+
+Timestamp
+
+ 
+
+Stakeholder Roles
+
+Team
+
+Responsibilities
+
+CRM / Business
+
+Partner onboarding, coupon config, tracking, consent message definition
+
+Netcore Tech
+
+Bot setup, user data capture, retry logic, coupon delivery via WhatsApp
+
+Nexus Tech
+
+API sync, contact creation, coupon generation, POS validation, analytics
+
+Store Ops
+
+Train staff on POS coupon flow, handle customer queries
+
+QA Team
+
+Validate full E2E flow (scan → bot → coupon → POS redemption)
+
+Legal & Compliance
+
+Review OTP bypass logic, ensure consent capture & data privacy compliance
+
+Inputs from CRM Team
+
+Input Type
+
+Details / Notes
+
+Partner Details
+
+Institution name, location, estimated audience
+
+Offer Configuration
+
+Discount %, minimum purchase value
+
+Campaign Start Date
+
+For scheduling and performance tracking
+
+QR Placement
+
+Physical standees, posters, digital mediums
+
+Consent Language
+
+WhatsApp opt-in disclaimer / fallback SMS message
+
+Campaign Mapping
+
+Institution → Parent Coupon Code linkage
+
+System Outputs & Deliverables
+
+ 
+
+Deliverable
+
+Owner
+
+Format
+
+Bot Journey Flow
+
+Netcore Tech
+
+Live flow with fallback options
+
+QR Codes
+
+Netcore Tech
+
+JPEG / PDF / Shareable link
+
+Child Coupons
+
+Nexus Tech
+
+Unique alphanumeric codes (8–12 characters)
+
+Redemption Data
+
+Nexus Tech
+
+Logged against phone number + coupon code
+
+Campaign Dashboard
+
+Nexus Tech
+
+Web UI with daily/weekly campaign metrics
+
+Staff Training Docs
+
+Store Ops
+
+SOP PDFs / Visual aids in-store
+
+Summary as who will do what activity 
+
+Flow
+
+Activity
+
+Ownership
+
+Step1
+
+QR Code generation / Panel
+
+Purplle Tech
+
+Step2
+
+Data collection (Message/Location/Mobile/Name)
+
+Netcore to Purplle Tech
+
+Step3
+
+Netcore will send the Name to be collected in second message
+
+Netcore to Purplle Tech
+
+Step4
+
+Mobile/location/Name, Customer creation in Purplle
+
+Purplle Tech
+
+Step5
+
+Offer detail / Coupon code / Store Locator or address
+
+Purplle Tech to Netcore
+
+Step6
+
+Offer and coupon sharing to customer
+
+Netcore to Customer
+
+ 
+
+ 
+
+ 
+
+Note
+
+All message will be send by Purplle tech to Netcore, and all mapping will be on the purplle side (to reduce the third party dependency)
+
+ 
+
+ 
+
+Tech Queries and clarification 
+
+Please find below the clarification for both queries:
+
+Identification of Customer Registration via QR BOT
+To track customers registered through the QR BOT, we can introduce a new attribute in the contact_contact table:
+
+Proposed field:
+registration_source VARCHAR(50)
+
+Expected values:
+
+QR_BOT → Registration done via QR BOT
+
+POS → Registration done via store POS
+
+ONLINE → Registration done via website/app
+
+OTHERS → Any other/manual source
+
+During registration through the QR BOT, the system should pass registration_source = 'QR_BOT' to the contact_contact table.
+This will help us identify and report the number of users who registered via QR BOT using simple SQL queries.
+
+Offer Usage Post Account Deletion (Purplle App)
+If a customer avails an offer at the store and later deletes their Purplle app account (mobile number being the primary key), they can still use the same offer code at offline stores.
+
+Reason:
+
+The offer logic is managed within the offline POS/Nexus system, not linked to the Purplle app ecosystem.
+
+Offer validation is done via mobile number at the store level, independent of the app account.
+
+Hence, the customer can continue to redeem the offer till it remains active, and it can be used multiple times as per the offer configuration.
+
+ 
+
+Requirements
+ 
+
+The system is required to create different types of offers based coupons. These will be parent codes associated to specific offers.
+
+The system needs to onboard new users who are using QR scanned campaigns for Purplle.
+
+Upon registration, users are required to have promotions based offers/coupons linked to their userIds. 
+
+Users are communicated via Whatsapp for coupon codes generated against their numbers. 
+
+The system is required to generate user linked coupon codes which can be redeemed in offline stores.
+
+These coupons redemption will be happening via a OTP based authentication similar to promotional voucher redemption in nexus POS.
+
+ 
+
+ 
+
+System Workflow
+ 
+
+User Registration
+ 
+
+New user needs to be onboarded in Purplle repository marking these users as active.
+
+The user information received from Netcore system will be added to auth_user and contact_contact tables.
+
+Existing API for user registration /user_registration
+
+Fields for user_registration:
+
+email (Optional)
+
+Must be valid email format
+
+Max length 80 characters
+
+No emojis allowed
+
+name (Optional)
+
+Used for username if provided
+
+If not provided, uses email prefix or 'Guest'
+
+date_of_birth (dob) (Optional)
+
+gender (Optional) : Default: 'female'
+
+phone (Mandatory)
+
+Must be valid phone number format
+
+Must be unique (not already verified in system)
+
+otp (Mandatory)
+
+Must match OTP_LENGTH constant
+
+Must be valid for the phone number
+
+Must be numeric
+
+mode_device (Optional)
+
+anniversary_date (Optional)
+
+source_tenant  : Source tenant information; Default - PURPLLE_COM
+
+source_subtenant : Source subtenant information; Default - MAIN_SITE
+
+ 
+
+ 
+
+Current Nexus User Registration curl:
+
+
+
+curl --location 'https://sandbox.purplle.com/neo/user/authorization/v2/user_registration' \
+--header 'accept: */*' \
+--header 'Content-Type: application/json' \
+--header 'token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJkZXZpY2VfaWQiOiI5Q0Q1a3FGNE1BRnNyb2kwaWgiLCJtb2RlX2RldmljZSI6Im1vYmlsZSIsIm1vZGVfZGV2aWNlX3R5cGUiOiJ3ZWIiLCJpYXQiOjE3MTU4NTkwNzEsImV4cCI6MTcxODQ1MTA3MSwiYXVkIjoid2ViIiwiaXNzIjoidG9rZW5taWNyb3NlcnZpY2UifQ.S8uI1QRYyL7JyTOZUz4Ym-pjQcsUk-BR2wDo-z9gZBQ' \
+--header 'device_id: 9CD5kqF4MAFsroi0ih' \
+--header 'mode_device: mobile' \
+--header 'Cookie: session_id=165a3d4719fda335055d0644efb76c5b' \
+--data '{
+  "name": "Guest user for Demo",
+  "gender": "Female",
+  "phone": "7895201912",
+  "otp": "787425",
+  "mode_device": "mobile",
+  "anniversary_date": null
+}'
+ 
+
+Oct 29, 2025 
+
+ 
+
+As per latest discussion with SF team we would need to create separate user registration API (without OTP verification) for Bot onboarded users.
+
+The new API would be exposed to third party system to allow user registration.
+
+A new column/attribute also needs to be added in contact_contact table for tracking users onboarded via Bot communication.
+
+[TBD] The existing user details API also needs to check the current active status for users in contact_contact table. As per current usage we allow all users irrespective of their active status. In case where user is inactive the cart-details API sends error msg : contact_not_found.
+
+[TBD] In case of user is deleted from purplle, the user needs to be set as active if the same user used QR code for issuing/redeeming voucher coupon code.
+
+Need to discuss scope of user retrieval
+
+Deleted user entry gets added in mongo collection?
+
+ 
+
+Coupon Generation
+ 
+
+We need to generate a child coupon for the registered users
+
+Initial thought is to follow the same flow for generating coupons in promotional vouchers.
+
+ 
+
+ 
+
+API
+ 
+
+API Endpoint
+
+Req Body/Params
+
+Response
+
+Use Case
+
+
+[POST]
+{{base_url}}/create/campaign_qr
+
+Req Payload
+
+
+
+{
+  location: "<string>", <REQUIRED>
+  campaign_id: "<string>", <REQUIRED>
+  coupon_code: "<string>", <REQUIRED>
+  comm_type: "<string>" <REQUIRED>
+}
+
+
+// --- For 200
+{
+  status: 'success',
+  msg: 'Campaign QR data saved successfully',
+  data: []
+}
+ 
+
+
+
+// --- For 400
+{
+  status: 'error',
+  msg: 'Invalid Input received',
+  data: []
+}
+For storing campaign QR details for store operations.
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+QR Code Generation and Linking
+ 
+
+After generating the QR code from the QR code generation panel, encode the WhatsApp communication URL to start a conversation with the Netcore Bot system.
+
+QR Code Link = [https://wa.me/](WhatsApp )}{Bot's API Phone Number}?text={Prefilled message}
+
+Pre-filled mesage would be 
+
+👋 Hi, I’m ready to join the Purplle Glam Squad from {{Location}}. Can’t wait to grab my exclusive discounts and goodies.
+
+In case Non-Compliant Entry (if user changes prefilled text):
+
+
+⚠️ Please scan the QR again and send the pre-filled message to proceed. That’s the only way to unlock your Purplle offer 💜
+
+
+
+
+
+
+--------------------
+
+let wave = "\u{1F44B}";
+let text = `${wave} Hi, I'm ready to join the Purplle Glam Squad from test location. Can't wait to grab my exclusive discounts and goodies.`
+let encodedText = encodeURIComponent(text);
+const qrUrl = `https://wa.me/918657032620?text=${encodedText}`;
+
+// Try different possible library names
+const QR = window.QRCode || window.qrcode || QRCode || qrcode;
+QR.toDataURL(qrUrl, { width: 300 }, function (err, base64Image) {
+  if (err) {
+    output = err;
+  } else {
+    output = base64Image;
+  }
+});
